@@ -92,7 +92,7 @@ export default function ContactPage() {
     <div className="page-container container">
       <div className="catalog-header">
         <BlurText
-          text="Información Institucional & Contacto"
+          text="Información Institucional"
           animateBy="words"
           className="page-title"
         />

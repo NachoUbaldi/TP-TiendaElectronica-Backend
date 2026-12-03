@@ -77,7 +77,7 @@ export default function HomePage() {
           </div>
 
           <BlurText
-            text="Tecnología extrema en Violeta, Blanco y Negro."
+            text="Tecnología, Hardware y Domótica de Alto Rendimiento."
             animateBy="words"
             delay={75}
             className="hero-title"

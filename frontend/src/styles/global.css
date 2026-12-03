@@ -1860,3 +1860,63 @@ a {
   }
 }
 
+
+/* ========================================================
+   BURBUJA TRASLÚCIDA FLOTANTE DE CONTACTO
+   ======================================================== */
+.floating-contact-btn {
+  position: fixed;
+  bottom: 26px;
+  right: 26px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 9999px;
+  background: rgba(18, 14, 30, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #f3e8ff;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 16px rgba(168, 85, 247, 0.25);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.floating-contact-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  background: rgba(30, 20, 50, 0.85);
+  border-color: rgba(192, 132, 252, 0.8);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(168, 85, 247, 0.5);
+  color: #ffffff;
+}
+
+.floating-contact-icon {
+  color: #c084fc;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.floating-contact-btn:hover .floating-contact-icon {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.floating-contact-text {
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 640px) {
+  .floating-contact-btn {
+    bottom: 20px;
+    right: 20px;
+    padding: 12px;
+  }
+  .floating-contact-text {
+    display: none;
+  }
+}

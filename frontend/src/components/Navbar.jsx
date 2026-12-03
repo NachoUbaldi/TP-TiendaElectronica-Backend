@@ -44,7 +44,7 @@ export default function Navbar() {
           </div>
           <div className="brand-text">
             <GradientText className="brand-title">
-              {info?.nombre || 'VORTEX TECH'}
+              {info?.nombre || 'ELECTROTECH UADE'}
             </GradientText>
             <span className="brand-sub">
               <ShinyText text="HARDWARE • SIMRACING • DOMÓTICA" speed={4} />
@@ -60,7 +60,7 @@ export default function Navbar() {
             Catálogo
           </NavLink>
           <NavLink to="/contacto" className="nav-item" onClick={closeMenu}>
-            Institucional & Contacto
+            Institucional
           </NavLink>
 
           {isAuthenticated && isAdmin && (
@@ -71,18 +71,6 @@ export default function Navbar() {
           )}
 
           <div className="nav-actions">
-            <span
-              className={`api-status-pill ${offlineMode ? 'is-offline' : 'is-online'}`}
-              title={
-                offlineMode
-                  ? 'Backend en puerto 4000 no detectado: usando datos locales precargados'
-                  : 'Conectado a la API REST en http://localhost:4000/api'
-              }
-            >
-              <Wifi size={12} />
-              {offlineMode ? 'Preview Local' : 'API Online'}
-            </span>
-
             {isAuthenticated ? (
               <div className="auth-pill-group">
                 <Link
