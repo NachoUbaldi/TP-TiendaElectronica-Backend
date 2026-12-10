@@ -35,6 +35,12 @@ const ConsultaSchema = new mongoose.Schema({
         type: String,
         enum: ['pendiente', 'leida', 'respondida'],
         default: 'pendiente'
+    },
+    notaAdmin: {
+        type: String,
+        default: '',
+        trim: true,
+        maxlength: [2000, 'La anotación interna no puede superar los 2000 caracteres']
     }
 }, { timestamps: true });
 

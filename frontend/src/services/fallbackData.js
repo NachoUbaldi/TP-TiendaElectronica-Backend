@@ -332,6 +332,7 @@ export const INITIAL_CONSULTAS = [
     asunto: 'Compatibilidad Base Moza R9 con cockpit aluminio',
     mensaje: 'Hola! Quería consultar si tienen en stock la base Moza R9 V2 y si incluye los tornillos para montaje frontal en perfil de aluminio.',
     estado: 'pendiente',
+    notaAdmin: '',
     createdAt: new Date(Date.now() - 3600 * 1000 * 5).toISOString()
   },
   {
@@ -342,6 +343,7 @@ export const INITIAL_CONSULTAS = [
     asunto: 'Presupuesto kits ESP32 y sensores DHT22',
     mensaje: 'Buenas tardes, necesitamos 15 placas ESP32 y 15 sensores DHT22 para un laboratorio de IoT. ¿Hacen factura A y envío a Córdoba?',
     estado: 'leida',
+    notaAdmin: 'Confirmar stock de 15 ESP32 en depósito y cotizar envío por Andreani a Córdoba con Factura A.',
     createdAt: new Date(Date.now() - 3600 * 1000 * 26).toISOString()
   }
 ];

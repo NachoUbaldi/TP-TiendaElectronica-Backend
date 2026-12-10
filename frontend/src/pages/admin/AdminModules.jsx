@@ -7,7 +7,8 @@ import {
   CheckCircle2,
   X,
   Image as ImageIcon,
-  Save
+  Save,
+  StickyNote
 } from 'lucide-react';
 import {
   getProducts,
@@ -21,6 +22,7 @@ import {
   deleteCategory,
   getConsultas,
   updateEstadoConsulta,
+  updateNotaConsulta,
   deleteConsulta
 } from '../../services/api';
 import { useStore } from '../../context/StoreContext';
@@ -697,6 +699,9 @@ export function AdminConsultasPage() {
   const [consultas, setConsultas] = useState([]);
   const [filterEstado, setFilterEstado] = useState('');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
+  const [editingNotaId, setEditingNotaId] = useState(null);
+  const [notaDraft, setNotaDraft] = useState('');
+  const [savingNotaId, setSavingNotaId] = useState(null);
 
   const loadConsultas = useCallback(async () => {
     try {
@@ -724,10 +729,53 @@ export function AdminConsultasPage() {
     }
   };
 
+  const handleOpenNota = (consulta) => {
+    setEditingNotaId(consulta._id);
+    setNotaDraft(consulta.notaAdmin || '');
+    setFeedback({ type: '', text: '' });
+  };
+
+  const handleCancelNota = () => {
+    setEditingNotaId(null);
+    setNotaDraft('');
+  };
+
+  const handleSaveNota = async (e, id) => {
+    e.preventDefault();
+    setSavingNotaId(id);
+    setFeedback({ type: '', text: '' });
+    try {
+      const updated = await updateNotaConsulta(id, notaDraft);
+      setConsultas((prev) =>
+        prev.map((item) =>
+          item._id === id
+            ? { ...item, notaAdmin: updated?.notaAdmin ?? notaDraft.trim() }
+            : item
+        )
+      );
+      setEditingNotaId(null);
+      setNotaDraft('');
+      setFeedback({
+        type: 'success',
+        text: notaDraft.trim()
+          ? 'Anotación interna guardada correctamente.'
+          : 'Anotación interna eliminada.'
+      });
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setSavingNotaId(null);
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('¿Eliminar esta consulta de la bandeja?')) return;
     try {
       await deleteConsulta(id);
+      if (editingNotaId === id) {
+        setEditingNotaId(null);
+        setNotaDraft('');
+      }
       setFeedback({ type: 'success', text: 'Consulta eliminada correctamente.' });
       await loadConsultas();
     } catch (err) {
@@ -746,8 +794,8 @@ export function AdminConsultasPage() {
             as="h1"
           />
           <p className="admin-module-subtitle">
-            Visualizá las consultas recibidas, cambialas a pendiente, leída o
-            respondida, o eliminalas.
+            Visualizá las consultas recibidas, agregá anotaciones internas de
+            seguimiento, cambialas a pendiente, leída o respondida, o eliminalas.
           </p>
         </div>
 
@@ -774,6 +822,8 @@ export function AdminConsultasPage() {
 
       {feedback.text && (
         <div
+          role="status"
+          aria-live="polite"
           className={`alert ${
             feedback.type === 'error' ? 'alert-error' : 'alert-success'
           }`}
@@ -788,51 +838,153 @@ export function AdminConsultasPage() {
             <p className="text-muted">No hay consultas para el filtro seleccionado.</p>
           </SpotlightCard>
         ) : (
-          consultas.map((c) => (
-            <SpotlightCard key={c._id} className="consulta-item-card">
-              <div className="consulta-item-top">
-                <div>
-                  <h3 className="consulta-asunto">{c.asunto}</h3>
-                  <div className="consulta-meta">
-                    <strong>{c.nombre}</strong> • <span>{c.email}</span>
-                    {c.telefono && <span> • Tel: {c.telefono}</span>}
+          consultas.map((c) => {
+            const isEditingNota = editingNotaId === c._id;
+            const hasNota = Boolean(c.notaAdmin && c.notaAdmin.trim());
+            const notaInputId = `nota-admin-${c._id}`;
+            const notaHelpId = `nota-help-${c._id}`;
+            const notaPanelId = `nota-panel-${c._id}`;
+
+            return (
+              <SpotlightCard key={c._id} className="consulta-item-card">
+                <div className="consulta-item-top">
+                  <div>
+                    <h3 className="consulta-asunto">{c.asunto}</h3>
+                    <div className="consulta-meta">
+                      <strong>{c.nombre}</strong> • <span>{c.email}</span>
+                      {c.telefono && <span> • Tel: {c.telefono}</span>}
+                    </div>
                   </div>
+                  <span className={`consulta-badge estado-${c.estado}`}>
+                    {c.estado}
+                  </span>
                 </div>
-                <span className={`consulta-badge estado-${c.estado}`}>
-                  {c.estado}
-                </span>
-              </div>
 
-              <p className="consulta-mensaje">{c.mensaje}</p>
+                <p className="consulta-mensaje">{c.mensaje}</p>
 
-              <div className="consulta-item-footer">
-                <div className="estado-buttons-group">
-                  <span>Cambiar estado:</span>
-                  {['pendiente', 'leida', 'respondida'].map((est) => (
-                    <button
-                      key={est}
-                      type="button"
-                      onClick={() => handleEstadoChange(c._id, est)}
-                      className={`btn btn-sm ${
-                        c.estado === est ? 'btn-violet' : 'btn-ghost'
-                      }`}
+                {/* ANOTACIONES INTERNAS DEL ADMINISTRADOR */}
+                <div className="consulta-nota-section">
+                  {isEditingNota ? (
+                    <form
+                      id={notaPanelId}
+                      onSubmit={(e) => handleSaveNota(e, c._id)}
+                      className="consulta-nota-form"
+                      aria-label={`Anotación interna para ${c.asunto}`}
                     >
-                      {est.charAt(0).toUpperCase() + est.slice(1)}
+                      <div className="consulta-nota-form-header">
+                        <label htmlFor={notaInputId} className="consulta-nota-label">
+                          <StickyNote size={15} aria-hidden="true" />
+                          <span>Anotación interna (solo admin)</span>
+                        </label>
+                        <span className="consulta-nota-counter">
+                          {notaDraft.length}/2000
+                        </span>
+                      </div>
+
+                      <textarea
+                        id={notaInputId}
+                        name="notaAdmin"
+                        className="consulta-nota-textarea"
+                        value={notaDraft}
+                        onChange={(e) => setNotaDraft(e.target.value)}
+                        maxLength={2000}
+                        aria-describedby={notaHelpId}
+                        placeholder="Ej: Revisar stock en depósito, preparar presupuesto con envío, ya se respondió por WhatsApp..."
+                      />
+
+                      <div className="consulta-nota-form-footer">
+                        <span id={notaHelpId} className="consulta-nota-help">
+                          Nota privada para seguimiento interno. Dejala vacía y
+                          guardá si querés borrarla.
+                        </span>
+                        <div className="consulta-nota-actions">
+                          <button
+                            type="button"
+                            onClick={handleCancelNota}
+                            className="btn btn-ghost btn-sm"
+                            disabled={savingNotaId === c._id}
+                          >
+                            <X size={14} aria-hidden="true" />
+                            <span>Cancelar</span>
+                          </button>
+                          <button
+                            type="submit"
+                            className="btn btn-violet btn-sm"
+                            disabled={savingNotaId === c._id}
+                          >
+                            <Save size={14} aria-hidden="true" />
+                            <span>
+                              {savingNotaId === c._id
+                                ? 'Guardando...'
+                                : 'Guardar anotación'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  ) : hasNota ? (
+                    <div className="consulta-nota-display">
+                      <div className="consulta-nota-display-top">
+                        <span className="consulta-nota-tag">
+                          <StickyNote size={14} aria-hidden="true" />
+                          <span>Anotación interna</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenNota(c)}
+                          className="btn btn-ghost btn-sm"
+                          aria-expanded="false"
+                          aria-controls={notaPanelId}
+                        >
+                          <Edit3 size={14} aria-hidden="true" />
+                          <span>Editar nota</span>
+                        </button>
+                      </div>
+                      <p className="consulta-nota-text">{c.notaAdmin}</p>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenNota(c)}
+                      className="btn btn-ghost btn-sm consulta-nota-add-btn"
+                      aria-expanded="false"
+                      aria-controls={notaPanelId}
+                    >
+                      <StickyNote size={14} aria-hidden="true" />
+                      <span>Agregar anotación interna</span>
                     </button>
-                  ))}
+                  )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleDelete(c._id)}
-                  className="btn btn-ghost btn-sm text-danger"
-                >
-                  <Trash2 size={15} />
-                  <span>Eliminar</span>
-                </button>
-              </div>
-            </SpotlightCard>
-          ))
+                <div className="consulta-item-footer">
+                  <div className="estado-buttons-group">
+                    <span>Cambiar estado:</span>
+                    {['pendiente', 'leida', 'respondida'].map((est) => (
+                      <button
+                        key={est}
+                        type="button"
+                        onClick={() => handleEstadoChange(c._id, est)}
+                        className={`btn btn-sm ${
+                          c.estado === est ? 'btn-violet' : 'btn-ghost'
+                        }`}
+                      >
+                        {est.charAt(0).toUpperCase() + est.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(c._id)}
+                    className="btn btn-ghost btn-sm text-danger"
+                  >
+                    <Trash2 size={15} />
+                    <span>Eliminar</span>
+                  </button>
+                </div>
+              </SpotlightCard>
+            );
+          })
         )}
       </div>
     </div>

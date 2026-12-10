@@ -9,9 +9,10 @@ router.post('/', ConsultaController.createConsulta);
 // Listar consultas (GET a /api/consultas) - solo admin
 router.get('/', auth, auth.isAdmin, ConsultaController.getConsultas);
 
-// Cambiar estado de una consulta (PUT a /api/consultas/:id o /api/consultas/:id/estado) - solo admin
+// Actualizar estado y/o anotación interna de una consulta - solo admin
 router.put('/:id', auth, auth.isAdmin, ConsultaController.updateEstadoConsulta);
 router.put('/:id/estado', auth, auth.isAdmin, ConsultaController.updateEstadoConsulta);
+router.put('/:id/nota', auth, auth.isAdmin, ConsultaController.updateEstadoConsulta);
 
 // Eliminar consulta (DELETE a /api/consultas/:id) - solo admin
 router.delete('/:id', auth, auth.isAdmin, ConsultaController.deleteConsulta);

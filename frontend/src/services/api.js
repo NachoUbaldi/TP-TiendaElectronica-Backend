@@ -364,6 +364,7 @@ export async function createConsulta(payload) {
         asunto: payload.asunto.trim(),
         mensaje: payload.mensaje.trim(),
         estado: 'pendiente',
+        notaAdmin: '',
         createdAt: new Date().toISOString()
       };
       list.unshift(consulta);
@@ -391,6 +392,21 @@ export async function updateEstadoConsulta(id, estado) {
       const idx = list.findIndex((c) => c._id === id);
       if (idx === -1) throw new Error('Consulta no encontrada');
       list[idx].estado = estado;
+      writeLocal(STORAGE_KEYS.FB_CONSULTAS, list);
+      return list[idx];
+    }
+  );
+}
+
+export async function updateNotaConsulta(id, notaAdmin) {
+  return request(
+    `/consultas/${id}/nota`,
+    { method: 'PUT', body: JSON.stringify({ notaAdmin }) },
+    () => {
+      const list = readLocal(STORAGE_KEYS.FB_CONSULTAS, INITIAL_CONSULTAS);
+      const idx = list.findIndex((c) => c._id === id);
+      if (idx === -1) throw new Error('Consulta no encontrada');
+      list[idx].notaAdmin = notaAdmin.trim();
       writeLocal(STORAGE_KEYS.FB_CONSULTAS, list);
       return list[idx];
     }
